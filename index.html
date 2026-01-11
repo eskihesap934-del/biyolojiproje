@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioAtlas: Yaşamın Evrensel Döngüsü</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Raleway:wght@300;400;600;800&family=La+Belle+Aurore&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- AOS Animation Library -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <!-- Markdown Parser (AI Cevapları için) -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <style>
+        :root {
+            --deep-jungle: #0f2822;
+            --leaf-green: #2d6a4f;
+            --gold-accent: #d4a373;
+            --off-white: #fefae0;
+            --danger-red: #bc4749;
+        }
+
+        body {
+            font-family: 'Raleway', sans-serif;
+            background-color: var(--off-white);
+            color: var(--deep-jungle);
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Cinzel', serif;
+        }
+
+        .handwritten {
+            font-family: 'La Belle Aurore', cursive;
+        }
+
+        /* --- Scroll Progress Bar --- */
+        #progress-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            z-index: 1001;
+            background: transparent;
+        }
+        #progress-bar {
+            height: 4px;
+            background: linear-gradient(90deg, var(--leaf-green), var(--gold-accent));
+            width: 0%;
+        }
+
+        /* --- Hero Section Parallax --- */
+        .hero-section {
+            height: 100vh;
+            /* Yüksek çözünürlüklü doğa manzarası */
+            background: url('https://images.unsplash.com/photo-1500964757637-c85e8a162699?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') no-repeat center center/cover;
+            position: relative;
+            background-attachment: fixed;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        
+        .hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, rgba(15, 40, 34, 0.4), rgba(15, 40, 34, 0.8));
+        }
+
+        /* --- Organic Blobs & Shapes --- */
+        .blob-shape {
+            position: absolute;
+            z-index: -1;
+            filter: blur(40px);
+            opacity: 0.6;
+            animation: float 10s infinite ease-in-out;
+        }
+        
+        @keyframes float {
+            0% { transform: translate(0px, 0px) scale(1); }
+            33% { transform: translate(30px, -50px) scale(1.1); }
+            66% { transform: translate(-20px, 20px) scale(0.9); }
+            100% { transform: translate(0px, 0px) scale(1); }
+        }
+
+        /* --- Custom Card Styling --- */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        .glass-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+        }
+
+        /* --- Wave Dividers --- */
+        .custom-shape-divider-bottom-1683 {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            overflow: hidden;
+            line-height: 0;
+            transform: rotate(180deg);
+        }
+        .custom-shape-divider-bottom-1683 svg {
+            position: relative;
+            display: block;
+            width: calc(100% + 1.3px);
+            height: 150px;
+        }
+        .custom-shape-divider-bottom-1683 .shape-fill {
+            fill: var(--off-white);
+        }
+
+        /* --- Interactive Tabs --- */
+        .tab-btn.active {
+            background-color: var(--leaf-green);
+            color: white;
+            border-color: var(--leaf-green);
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Sticker Effect --- */
+        .sticker {
+            transform: rotate(-5deg);
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+            border: 2px solid white;
+            transition: transform 0.3s;
+        }
+        .sticker:hover {
+            transform: rotate(0deg) scale(1.1);
+            z-index: 50;
+        }
+
+        /* --- Loader --- */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: var(--deep-jungle);
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.5s ease;
+        }
+
+        /* --- AI Chat Widget Styling --- */
+        #chat-widget {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9998;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
+        #chat-button {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--leaf-green), #40916c);
+            border-radius: 50%;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+
+        #chat-button:hover {
+            transform: scale(1.1);
+        }
+
+        #chat-window {
+            width: 350px;
+            height: 500px;
+            background: rgba(15, 40, 34, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 20px;
+            margin-bottom: 15px;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            transform-origin: bottom right;
+            animation: popIn 0.3s ease-out;
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .chat-header {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .chat-messages::-webkit-scrollbar {
+            width: 5px;
+        }
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.3);
+            border-radius: 5px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+
+        .message.bot {
+            background: rgba(255,255,255,0.1);
+            color: #eee;
+            align-self: flex-start;
+            border-bottom-left-radius: 2px;
+        }
+
+        .message.user {
+            background: var(--leaf-green);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 2px;
+        }
+
+        .chat-input-area {
+            padding: 15px;
+            background: rgba(0,0,0,0.2);
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input-area input {
+            flex: 1;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 20px;
+            padding: 8px 15px;
+            color: white;
+            outline: none;
+            font-size: 13px;
+        }
+        
+        .chat-input-area input::placeholder {
+            color: rgba(255,255,255,0.5);
+        }
+
+        .chat-input-area button {
+            color: var(--gold-accent);
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+            transition: color 0.3s;
+        }
+        
+        .chat-input-area button:hover {
+            color: white;
+        }
+
+        .typing-indicator {
+            font-size: 10px;
+            color: rgba(255,255,255,0.5);
+            margin-left: 5px;
+            display: none;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Loader -->
+    <div id="loader">
+        <div class="text-center">
+            <i class="fas fa-dna fa-spin text-6xl text-green-400 mb-4"></i>
+            <h2 class="text-white text-xl tracking-widest font-light">BIOATLAS YÜKLENİYOR...</h2>
+        </div>
+    </div>
+
+    <!-- Scroll Progress -->
+    <div id="progress-container">
+        <div id="progress-bar"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 transition-all duration-300 px-6 py-4" id="navbar">
+        <div class="max-w-7xl mx-auto flex justify-between items-center bg-white/10 backdrop-blur-md border border-white/20 rounded-full px-8 py-3 shadow-lg">
+            <a href="#" class="text-2xl font-bold text-white tracking-widest flex items-center gap-2">
+                <i class="fas fa-seedling text-green-400"></i> BIOATLAS
+            </a>
+            <div class="hidden md:flex space-x-8 text-sm font-semibold text-white/90">
+                <a href="#taxonomy" class="hover:text-green-300 transition relative group">
+                    SINIFLANDIRMA
+                    <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-green-300 transition-all group-hover:w-full"></span>
+                </a>
+                <a href="#physiology" class="hover:text-green-300 transition relative group">
+                    FİZYOLOJİ
+                    <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-green-300 transition-all group-hover:w-full"></span>
+                </a>
+                <a href="#ecology" class="hover:text-green-300 transition relative group">
+                    EKOLOJİ
+                    <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-green-300 transition-all group-hover:w-full"></span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="hero-section">
+        <div class="hero-overlay"></div>
+        <div class="relative z-10 text-center px-4" data-aos="zoom-out" data-aos-duration="1500">
+            <div class="mb-6 inline-block relative">
+                <span class="absolute -top-6 -right-6 text-yellow-400 text-6xl opacity-50"><i class="fas fa-quote-right"></i></span>
+                <p class="handwritten text-3xl md:text-4xl text-green-300 mb-2 transform -rotate-2">Yaşamın gizemi,</p>
+            </div>
+            <h1 class="text-6xl md:text-8xl font-bold text-white mb-6 tracking-tight leading-none drop-shadow-2xl">
+                HAYVANLAR<br>
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-yellow-400">ALEMİ</span>
+            </h1>
+            <p class="text-gray-300 text-lg md:text-xl max-w-2xl mx-auto font-light mb-10 border-l-4 border-green-500 pl-6 text-left bg-black/30 p-4 rounded-r-lg backdrop-blur-sm">
+                Mikroskobik organizmalardan devasa balinalara; evrimin 3.5 milyar yıllık destansı yolculuğuna bilimsel bir bakış. Biyolojik çeşitlilik, adaptasyon ve hayatta kalma sanatı.
+            </p>
+            <a href="#taxonomy" class="group relative px-8 py-4 bg-transparent border-2 border-white text-white font-bold tracking-widest overflow-hidden rounded-full hover:border-green-400 transition-all duration-300">
+                <span class="relative z-10 group-hover:text-green-900 transition-colors">KEŞFETMEYE BAŞLA</span>
+                <div class="absolute inset-0 bg-green-400 transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300"></div>
+            </a>
+        </div>
+        
+        <!-- Wave Divider -->
+        <div class="custom-shape-divider-bottom-1683">
+            <svg data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none">
+                <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z" class="shape-fill"></path>
+            </svg>
+        </div>
+    </header>
+
+    <!-- Section 1: Taxonomy (Zig-Zag Layout) -->
+    <section id="taxonomy" class="py-24 relative overflow-hidden">
+        <!-- Floating Blobs -->
+        <div class="blob-shape bg-green-300 w-96 h-96 rounded-full top-0 left-0 mix-blend-multiply blur-3xl opacity-30"></div>
+        <div class="blob-shape bg-yellow-300 w-96 h-96 rounded-full bottom-0 right-0 mix-blend-multiply blur-3xl opacity-30 animation-delay-2000"></div>
+
+        <div class="max-w-7xl mx-auto px-6 relative z-10">
+            <div class="text-center mb-20" data-aos="fade-up">
+                <span class="text-green-600 font-bold tracking-[0.3em] text-sm uppercase">Bilimsel Sınıflandırma</span>
+                <h2 class="text-5xl font-bold mt-2 text-gray-800">TAXONOMY</h2>
+                <div class="w-24 h-1 bg-gradient-to-r from-green-600 to-yellow-400 mx-auto mt-4 rounded-full"></div>
+            </div>
+
+            <!-- Invertebrates Block -->
+            <div class="flex flex-col md:flex-row items-center gap-12 mb-24">
+                <div class="w-full md:w-1/2 relative group" data-aos="fade-right">
+                    <div class="absolute -inset-4 bg-gradient-to-r from-blue-400 to-purple-400 rounded-2xl blur-lg opacity-30 group-hover:opacity-60 transition duration-500"></div>
+                    <!-- Medusa Görseli (Düzeltildi/Güncellendi) -->
+                    <img src="https://images.unsplash.com/photo-1548681528-6a5c45b66b42?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="" class="relative rounded-2xl shadow-2xl transform transition hover:scale-[1.02] duration-500 w-full object-cover h-[400px]">
+                    <!-- Sticker Element -->
+                    <div class="absolute -top-6 -right-6 bg-white p-4 shadow-xl sticker rounded-lg transform rotate-6">
+                        <p class="font-bold text-gray-800 text-sm">Türlerin %95'i</p>
+                        <i class="fas fa-bug text-purple-500 text-2xl mx-auto block mt-1"></i>
+                    </div>
+                </div>
+                <div class="w-full md:w-1/2" data-aos="fade-left">
+                    <h3 class="text-3xl font-bold mb-4 text-gray-800 flex items-center gap-3">
+                        <span class="bg-purple-100 text-purple-600 p-2 rounded-lg text-xl"><i class="fas fa-bezier-curve"></i></span>
+                        Omurgasızlar (Invertebrata)
+                    </h3>
+                    <p class="text-gray-600 leading-relaxed text-lg mb-6">
+                        Hayvanlar aleminin en kalabalık grubu. Bir iç iskelete veya omurgaya sahip olmayan bu canlılar, okyanus tabanlarından yüksek dağlara kadar her yerde yaşar. Süngerler, sölenterler, solucanlar, yumuşakçalar ve eklembacaklıları içerir.
+                    </p>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-purple-400">
+                            <h4 class="font-bold text-purple-900">Dış İskelet</h4>
+                            <p class="text-xs text-gray-500">Kitin yapılı koruyucu zırh (Örn: Böcekler).</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-purple-400">
+                            <h4 class="font-bold text-purple-900">Rejenerasyon</h4>
+                            <p class="text-xs text-gray-500">Kopan uzuvlarını yenileme yeteneği yüksektir.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vertebrates Block (Reversed) -->
+            <div class="flex flex-col md:flex-row-reverse items-center gap-12">
+                <div class="w-full md:w-1/2 relative group" data-aos="fade-left">
+                    <div class="absolute -inset-4 bg-gradient-to-r from-orange-400 to-red-400 rounded-2xl blur-lg opacity-30 group-hover:opacity-60 transition duration-500"></div>
+                    <!-- Çita Görseli (Düzeltildi/Güncellendi) -->
+                    <img src="https://images.unsplash.com/photo-1517036329471-a831e672776c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="" class="relative rounded-2xl shadow-2xl transform transition hover:scale-[1.02] duration-500 w-full object-cover h-[400px]">
+                     <!-- Sticker Element -->
+                     <div class="absolute -bottom-6 -left-6 bg-yellow-100 p-4 shadow-xl sticker rounded-full w-24 h-24 flex flex-col justify-center items-center text-center">
+                        <p class="font-bold text-red-800 text-xs">Gelişmiş<br>Sinir Sistemi</p>
+                    </div>
+                </div>
+                <div class="w-full md:w-1/2" data-aos="fade-right">
+                    <h3 class="text-3xl font-bold mb-4 text-gray-800 flex items-center gap-3">
+                        <span class="bg-orange-100 text-orange-600 p-2 rounded-lg text-xl"><i class="fas fa-bone"></i></span>
+                        Omurgalılar (Vertebrata)
+                    </h3>
+                    <p class="text-gray-600 leading-relaxed text-lg mb-6">
+                        Sırtlarında uzanan bir omurga ve kafatası ile korunan karmaşık bir sinir sistemine sahiptirler. Balıklar, iki yaşamlılar (amfibiler), sürüngenler, kuşlar ve memeliler olarak beş ana sınıfa ayrılırlar.
+                    </p>
+                    <ul class="space-y-3">
+                        <li class="flex items-center gap-3 text-gray-700 bg-white p-3 rounded-lg shadow-sm">
+                            <i class="fas fa-check-circle text-green-500"></i> Kapalı dolaşım sistemi (Kan damarlar içinde dolaşır).
+                        </li>
+                        <li class="flex items-center gap-3 text-gray-700 bg-white p-3 rounded-lg shadow-sm">
+                            <i class="fas fa-check-circle text-green-500"></i> Böbreklerle boşaltım.
+                        </li>
+                        <li class="flex items-center gap-3 text-gray-700 bg-white p-3 rounded-lg shadow-sm">
+                            <i class="fas fa-check-circle text-green-500"></i> Özelleşmiş duyu organları.
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 2: Interactive Physiology Tabs -->
+    <section id="physiology" class="py-24 bg-gradient-to-b from-[#1a4a3e] to-[#0f2822] text-white relative">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="text-center mb-16" data-aos="fade-down">
+                <h2 class="text-4xl font-bold text-gold-accent mb-4">SİSTEMLER VE İŞLEYİŞ</h2>
+                <p class="text-gray-300 max-w-2xl mx-auto">Hayvanların hayatta kalmasını sağlayan biyolojik mekanizmaları detaylı inceleyin.</p>
+            </div>
+
+            <!-- Tabs Navigation -->
+            <div class="flex flex-wrap justify-center gap-4 mb-12" data-aos="fade-up">
+                <button onclick="openTab('metabolism')" class="tab-btn active px-6 py-3 border border-white/20 rounded-full hover:bg-white/10 transition font-semibold text-sm tracking-wider">
+                    <i class="fas fa-fire mr-2"></i>METABOLİZMA
+                </button>
+                <button onclick="openTab('reproduction')" class="tab-btn px-6 py-3 border border-white/20 rounded-full hover:bg-white/10 transition font-semibold text-sm tracking-wider">
+                    <i class="fas fa-baby mr-2"></i>ÜREME
+                </button>
+                <button onclick="openTab('defense')" class="tab-btn px-6 py-3 border border-white/20 rounded-full hover:bg-white/10 transition font-semibold text-sm tracking-wider">
+                    <i class="fas fa-shield-alt mr-2"></i>SAVUNMA
+                </button>
+            </div>
+
+            <!-- Tab Contents -->
+            <div class="bg-white/5 backdrop-blur-md rounded-3xl p-8 border border-white/10 relative min-h-[400px]" data-aos="zoom-in">
+                <!-- Content 1: Metabolism -->
+                <div id="metabolism" class="tab-content active">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+                        <div>
+                            <h3 class="text-3xl font-bold text-yellow-400 mb-6">Endoterm vs Ektoterm</h3>
+                            <p class="text-gray-300 mb-6 leading-relaxed">
+                                Hayvanlar vücut ısılarını düzenleme şekillerine göre ikiye ayrılır. Bu, onların enerji tüketimini ve yaşam alanlarını doğrudan etkiler.
+                            </p>
+                            <div class="space-y-4">
+                                <div class="bg-white/10 p-4 rounded-xl">
+                                    <h4 class="text-red-300 font-bold mb-1"><i class="fas fa-temperature-high"></i> Endoterm (Sıcakkanlı)</h4>
+                                    <p class="text-xs text-gray-400">Vücut ısısını metabolik enerjiyle sabit tutarlar (Kuşlar, Memeliler). Sürekli beslenmeleri gerekir.</p>
+                                </div>
+                                <div class="bg-white/10 p-4 rounded-xl">
+                                    <h4 class="text-blue-300 font-bold mb-1"><i class="fas fa-temperature-low"></i> Ektoterm (Soğukkanlı)</h4>
+                                    <p class="text-xs text-gray-400">Vücut ısısı çevreye bağlıdır (Sürüngenler, Amfibiler). Enerji tasarrufu yaparlar ancak soğukta hareketsizleşirler.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="relative">
+                            <!-- İguana Görseli (Düzeltildi/Güncellendi) -->
+                            <img src="https://images.unsplash.com/photo-1518797814703-ed31ee241ef8?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" class="rounded-2xl shadow-2xl opacity-80 hover:opacity-100 transition duration-500" alt="">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Content 2: Reproduction -->
+                <div id="reproduction" class="tab-content">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+                        <div class="order-2 md:order-1 relative">
+                            <!-- Kuş Yuvası/Yavrusu Görseli (Düzeltildi/Güncellendi) -->
+                            <img src="https://images.unsplash.com/photo-1520638023360-6def43369781?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" class="rounded-2xl shadow-2xl opacity-80 hover:opacity-100 transition duration-500" alt="">
+                        </div>
+                        <div class="order-1 md:order-2">
+                            <h3 class="text-3xl font-bold text-pink-400 mb-6">Neslin Devamı</h3>
+                            <div class="space-y-6">
+                                <div class="border-l-2 border-pink-400 pl-4">
+                                    <h4 class="text-xl font-bold">K Stratejisi</h4>
+                                    <p class="text-gray-400 text-sm mt-1">Az sayıda yavru, yüksek ebeveyn bakımı. Amaç yavruların hayatta kalma şansını artırmaktır. (Örn: Fil, İnsan, Balina)</p>
+                                </div>
+                                <div class="border-l-2 border-blue-400 pl-4">
+                                    <h4 class="text-xl font-bold">r Stratejisi</h4>
+                                    <p class="text-gray-400 text-sm mt-1">Çok sayıda yavru, az veya hiç ebeveyn bakımı. Amaç en azından bazılarının hayatta kalmasıdır. (Örn: Balıklar, Böcekler)</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Content 3: Defense -->
+                <div id="defense" class="tab-content">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+                        <div>
+                            <h3 class="text-3xl font-bold text-green-400 mb-6">Av ve Avcı Yarışı</h3>
+                            <p class="text-gray-300 mb-6">Milyonlarca yıllık evrim, inanılmaz savunma mekanizmaları ortaya çıkarmıştır.</p>
+                            <ul class="space-y-4">
+                                <li class="bg-gray-800 p-3 rounded flex gap-3 items-center">
+                                    <i class="fas fa-magic text-purple-400"></i>
+                                    <span><strong>Mimikri:</strong> Tehlikeli bir türe benzeyerek düşmanı kandırma.</span>
+                                </li>
+                                <li class="bg-gray-800 p-3 rounded flex gap-3 items-center">
+                                    <i class="fas fa-leaf text-green-400"></i>
+                                    <span><strong>Kamuflaj:</strong> Ortama uyum sağlayarak görünmez olma.</span>
+                                </li>
+                                <li class="bg-gray-800 p-3 rounded flex gap-3 items-center">
+                                    <i class="fas fa-skull-crossbones text-red-400"></i>
+                                    <span><strong>Aposematizm:</strong> "Ben zehirliyim" diyen parlak uyarı renkleri.</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="relative">
+                            <!-- Mantis Görseli (Düzeltildi/Güncellendi) -->
+                            <img src="https://images.unsplash.com/photo-1518118014377-59f77b752df8?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" class="rounded-2xl shadow-2xl opacity-80 hover:opacity-100 transition duration-500" alt="">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 3: Ecology & Conservation (Custom CSS Shapes) -->
+    <section id="ecology" class="py-24 max-w-7xl mx-auto px-6">
+        <div class="flex flex-col md:flex-row gap-16">
+            <!-- Trophic Pyramid Visualization -->
+            <div class="w-full md:w-1/2" data-aos="fade-right">
+                <h3 class="text-2xl font-bold mb-8 font-serif border-b pb-2">Besin Piramidi (Enerji Akışı)</h3>
+                <div class="flex flex-col gap-1 items-center w-full">
+                    <!-- Level 4 -->
+                    <div class="w-[20%] bg-red-500 text-white text-center py-2 text-xs font-bold rounded-t-lg hover:w-[25%] transition-all cursor-pointer relative group">
+                        3. Tüketiciler
+                        <div class="absolute top-0 left-[110%] w-48 bg-gray-800 text-white p-2 rounded text-xs hidden group-hover:block z-20">
+                            Yırtıcılar (Kartal, Aslan). Enerjinin en az ulaştığı tabaka.
+                        </div>
+                    </div>
+                    <!-- Level 3 -->
+                    <div class="w-[40%] bg-orange-500 text-white text-center py-3 text-sm font-bold hover:w-[45%] transition-all cursor-pointer relative group">
+                        2. Tüketiciler (Etçil)
+                        <div class="absolute top-0 left-[110%] w-48 bg-gray-800 text-white p-2 rounded text-xs hidden group-hover:block z-20">
+                            Etçiller (Yılan, Kurt). Otçulları yerler.
+                        </div>
+                    </div>
+                    <!-- Level 2 -->
+                    <div class="w-[70%] bg-yellow-500 text-white text-center py-4 text-base font-bold hover:w-[75%] transition-all cursor-pointer relative group">
+                        1. Tüketiciler (Otçul)
+                        <div class="absolute top-0 left-[110%] w-48 bg-gray-800 text-white p-2 rounded text-xs hidden group-hover:block z-20">
+                            Otçullar (Tavşan, Geyik). Enerjiyi bitkiden alırlar.
+                        </div>
+                    </div>
+                    <!-- Level 1 -->
+                    <div class="w-[100%] bg-green-600 text-white text-center py-6 text-lg font-bold rounded-b-lg hover:bg-green-500 transition-all cursor-pointer relative group">
+                        Üreticiler (Bitkiler)
+                        <div class="absolute top-0 left-[110%] w-48 bg-gray-800 text-white p-2 rounded text-xs hidden group-hover:block z-20">
+                            Fotosentez yapanlar. Güneş enerjisini kimyasal enerjiye çevirirler.
+                        </div>
+                    </div>
+                </div>
+                <p class="text-xs text-gray-500 mt-2 text-center">Her basamakta enerjinin %90'ı ısı olarak kaybedilir (%10 Yasası).</p>
+            </div>
+
+            <!-- Conservation Status (Dark Mode Card) -->
+            <div class="w-full md:w-1/2" data-aos="fade-left">
+                <div class="bg-gray-900 text-white p-8 rounded-3xl shadow-2xl relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-4 opacity-10 text-9xl"><i class="fas fa-exclamation-triangle"></i></div>
+                    <h3 class="text-2xl font-bold mb-6 text-red-400">IUCN Kırmızı Liste</h3>
+                    <p class="text-gray-400 mb-6 text-sm">
+                        Uluslararası Doğa Koruma Birliği (IUCN), türlerin yok olma riskini değerlendirir. Şu anda binlerce tür tehdit altındadır.
+                    </p>
+                    
+                    <div class="space-y-4">
+                        <div class="flex items-center gap-4">
+                            <span class="w-12 h-12 rounded-full bg-black border-2 border-red-600 flex items-center justify-center font-bold text-red-500 text-xs">CR</span>
+                            <div>
+                                <h4 class="font-bold text-red-400">Kritik Tehlikede (Critically Endangered)</h4>
+                                <p class="text-xs text-gray-500">Doğada nesli tükenmek üzere (Örn: Cava Gergedanı).</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <span class="w-12 h-12 rounded-full bg-black border-2 border-orange-600 flex items-center justify-center font-bold text-orange-500 text-xs">EN</span>
+                            <div>
+                                <h4 class="font-bold text-orange-400">Tehlikede (Endangered)</h4>
+                                <p class="text-xs text-gray-500">Çok yüksek yok olma riski (Örn: Mavi Balina).</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <span class="w-12 h-12 rounded-full bg-black border-2 border-yellow-600 flex items-center justify-center font-bold text-yellow-500 text-xs">VU</span>
+                            <div>
+                                <h4 class="font-bold text-yellow-400">Hassas (Vulnerable)</h4>
+                                <p class="text-xs text-gray-500">Yüksek risk altında (Örn: Kutup Ayısı).</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gallery Masonry (Artistic Layout) -->
+    <section class="py-24 bg-white">
+        <div class="max-w-7xl mx-auto px-6">
+            <h2 class="text-4xl text-center font-serif mb-12">Doğal Yaşamdan Kesitler</h2>
+            
+            <div class="columns-1 md:columns-3 gap-8 space-y-8">
+                <!-- Item 1 (Düzeltildi/Güncellendi) -->
+                <div class="glass-card rounded-xl overflow-hidden break-inside-avoid relative group" data-aos="fade-up">
+                    <img src="https://images.unsplash.com/photo-1543946207-39bd1448e865?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="" class="w-full">
+                    <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition duration-300 flex items-center justify-center">
+                        <span class="text-white font-serif italic text-xl">Sessizlik</span>
+                    </div>
+                </div>
+                
+                <!-- Item 2 -->
+                <div class="glass-card rounded-xl overflow-hidden break-inside-avoid relative group" data-aos="fade-up" data-aos-delay="100">
+                    <div class="p-6 bg-green-50 text-center border-4 border-green-100">
+                        <i class="fas fa-quote-left text-3xl text-green-300 mb-4"></i>
+                        <p class="font-serif text-lg text-green-900">"Hayvanlara bakmak için değil, onları görmek için ormana gidin."</p>
+                    </div>
+                </div>
+
+                <!-- Item 3 (Düzeltildi/Güncellendi) -->
+                <div class="glass-card rounded-xl overflow-hidden break-inside-avoid relative group" data-aos="fade-up" data-aos-delay="200">
+                    <img src="https://images.unsplash.com/photo-1470093851219-69951fcbb533?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="" class="w-full">
+                </div>
+
+                <!-- Item 4 (Long - Düzeltildi/Güncellendi) -->
+                <div class="glass-card rounded-xl overflow-hidden break-inside-avoid relative group" data-aos="fade-up">
+                    <img src="https://images.unsplash.com/photo-1503066211593-0a91726ea776?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="" class="w-full">
+                    <div class="p-4">
+                        <h4 class="font-bold">Kamuflajın Ustaları</h4>
+                        <p class="text-xs text-gray-500">Bukalemunlar renklerini duygusal durumlarına göre değiştirirler, sadece gizlenmek için değil.</p>
+                    </div>
+                </div>
+
+                <!-- Item 5 (Düzeltildi/Güncellendi) -->
+                <div class="glass-card rounded-xl overflow-hidden break-inside-avoid relative group" data-aos="fade-up">
+                    <img src="https://images.unsplash.com/photo-1534567153574-2b12153a87f0?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="" class="w-full grayscale hover:grayscale-0 transition duration-700">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-[#0f2822] text-white py-16 border-t-4 border-gold-accent relative overflow-hidden">
+        <!-- Background Pattern -->
+        <div class="absolute inset-0 opacity-5" style="background-image: url('data:image/svg+xml,%3Csvg width=\'60\' height=\'60\' viewBox=\'0 0 60 60\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' fill-rule=\'evenodd\'%3E%3Cg fill=\'%23ffffff\' fill-opacity=\'1\'%3E%3Cpath d=\'M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z\'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E');"></div>
+
+        <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-12 relative z-10">
+            <div class="col-span-1 md:col-span-2">
+                <h2 class="text-3xl font-cinzel mb-6 text-gold-accent">BIOATLAS</h2>
+                <p class="text-gray-400 leading-relaxed mb-6">
+                    Bu proje, biyolojik çeşitliliğin korunması ve bilimsel farkındalık oluşturulması amacıyla hazırlanmış akademik bir çalışmadır. Tüm bilgiler evrensel biyoloji kaynaklarından derlenmiştir.
+                </p>
+                <button class="bg-white/10 hover:bg-white/20 px-6 py-2 rounded-lg text-sm transition flex items-center gap-2 border border-white/20">
+                    <i class="fas fa-download"></i> Projeyi PDF Olarak İndir (Demo)
+                </button>
+            </div>
+            
+            <div>
+                <h4 class="font-bold text-lg mb-6 border-b border-gray-700 pb-2">Hızlı Erişim</h4>
+                <ul class="space-y-3 text-gray-400 text-sm">
+                    <li><a href="#" class="hover:text-green-400 transition">Ana Sayfa</a></li>
+                    <li><a href="#taxonomy" class="hover:text-green-400 transition">Sınıflandırma Tablosu</a></li>
+                    <li><a href="#physiology" class="hover:text-green-400 transition">Sistemler</a></li>
+                    <li><a href="#ecology" class="hover:text-green-400 transition">Besin Zinciri</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="font-bold text-lg mb-6 border-b border-gray-700 pb-2">Künye</h4>
+                <div class="text-sm text-gray-400">
+                    <p class="mb-2"><strong>Ders:</strong> Biyoloji</p>
+                    <p class="mb-2"><strong>Konu:</strong> Hayvanlar Alemi & Ekoloji</p>
+                    <p class="mb-2"><strong>Yıl:</strong> 2024-2025</p>
+                    <div class="mt-4 p-4 bg-white/5 rounded-lg border border-white/10">
+                        <p class="text-xs text-gray-500 uppercase tracking-widest mb-1">Hazırlayan</p>
+                        <p class="font-bold text-white">Öğrenci Adı Soyadı</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="text-center mt-16 pt-8 border-t border-white/10 text-xs text-gray-600">
+            &copy; 2025 BioAtlas Academic. Designed with passion for science.
+        </div>
+    </footer>
+
+    <!-- AI CHAT WIDGET -->
+    <div id="chat-widget">
+        <div id="chat-window">
+            <div class="chat-header">
+                <div class="flex items-center gap-2">
+                    <i class="fas fa-robot text-green-400"></i>
+                    <span class="font-bold tracking-wider text-sm">BIOATLAS ASİSTANI</span>
+                </div>
+                <button onclick="toggleChat()" class="text-gray-400 hover:text-white"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="chat-messages" id="chat-messages">
+                <div class="message bot">
+                    Merhaba! Ben BioAtlas asistanıyım. Hayvanlar alemi, ekoloji veya biyoloji ödevlerin hakkında bana istediğini sorabilirsin. 🌿
+                </div>
+            </div>
+            <div class="typing-indicator" id="typing-indicator">Asistan yazıyor...</div>
+            <div class="chat-input-area">
+                <input type="text" id="user-input" placeholder="Bir soru sorun..." onkeypress="handleKeyPress(event)">
+                <button onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+        <button id="chat-button" onclick="toggleChat()">
+            <i class="fas fa-comment-dots"></i>
+        </button>
+    </div>
+
+    <!-- AOS Animation Library JS -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+    <script>
+        // --- API CONFIGURATION (Canvas/Gemini API) ---
+        // Hata Düzeltildi: Harici API'ler (OpenRouter) Canvas ortamında 404 hatası verdiği için
+        // Canvas'ın desteklediği Google Gemini API'ye geçildi.
+        const MODEL = 'gemini-2.5-flash-preview-09-2025';
+        const API_KEY = ""; // Canvas ortamı tarafından otomatik sağlanır.
+        const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${API_KEY}`;
+
+        // System Prompt: AI Eğitimi
+        const SYSTEM_PROMPT = `
+            Sen BioAtlas adında prestijli bir biyoloji web sitesinin uzman yapay zeka asistanısın.
+            Görevin: Öğrencilere biyoloji, zooloji, ekoloji ve çevre bilimi konularında yardımcı olmak.
+            
+            Kurallar:
+            1. Cevapların her zaman bilimsel gerçeklere dayanmalı.
+            2. Tonun akademik ama anlaşılır, arkadaş canlısı ve teşvik edici olmalı.
+            3. Asla biyoloji dışı (siyaset, magazin vb.) konulara girme, nazikçe konuyu doğaya getir.
+            4. Cevapların çok uzun olmamalı (maksimum 3-4 cümle), çünkü küçük bir chat penceresindesin.
+            5. Türkçe konuş.
+            6. Kullanıcıya ismiyle hitap etme, genele hitap et.
+            7. Gerektiğinde emojiler kullan (🌿, 🦁, 🧬 gibi).
+        `;
+
+        // Chat Geçmişi
+        // Not: Gemini API için role: "system" sadece systemInstruction alanına gider.
+        let chatHistory = []; 
+
+        /**
+         * Sohbet geçmişini Gemini API'nin beklediği 'contents' formatına çevirir.
+         * @param {Array} history - Uygulama içi sohbet geçmişi (user/assistant rolleriyle).
+         * @returns {Array} - Gemini API için uygun 'contents' dizisi (user/model rolleriyle).
+         */
+        function getGeminiContents(history) {
+            return history.map(msg => ({
+                // 'assistant' rolünü Gemini'nın beklediği 'model' olarak eşle
+                role: msg.role === 'assistant' ? 'model' : 'user', 
+                parts: [{ text: msg.content }]
+            }));
+        }
+
+
+        // --- CHAT FUNCTIONS ---
+        function toggleChat() {
+            const chatWindow = document.getElementById('chat-window');
+            const chatBtn = document.getElementById('chat-button');
+            
+            if (chatWindow.style.display === 'flex') {
+                chatWindow.style.display = 'none';
+                chatBtn.style.transform = 'scale(1)';
+                chatBtn.innerHTML = '<i class="fas fa-comment-dots"></i>';
+            } else {
+                chatWindow.style.display = 'flex';
+                chatBtn.style.transform = 'scale(0)';
+                chatBtn.innerHTML = '<i class="fas fa-chevron-down"></i>';
+                setTimeout(() => { chatBtn.style.transform = 'scale(1)'; }, 200);
+            }
+        }
+
+        function handleKeyPress(e) {
+            if (e.key === 'Enter') sendMessage();
+        }
+
+        async function sendMessage() {
+            const inputField = document.getElementById('user-input');
+            const message = inputField.value.trim();
+            if (!message) return;
+
+            // Kullanıcı mesajını ekle
+            addMessage(message, 'user');
+            inputField.value = '';
+            
+            // Geçmişe ekle (UI rolleriyle)
+            chatHistory.push({ role: "user", content: message });
+
+            // Loading göster
+            document.getElementById('typing-indicator').style.display = 'block';
+
+            // Gemini API Payload'u hazırla
+            const contents = getGeminiContents(chatHistory);
+            const payload = {
+                contents: contents,
+                tools: [{ "google_search": {} }], // Gerçek zamanlı bilgi için Google Search grounding'i etkinleştir
+                systemInstruction: {
+                    parts: [{ text: SYSTEM_PROMPT }]
+                },
+            };
+
+
+            // Retry mekanizması
+            const MAX_RETRIES = 3;
+            let attempt = 0;
+            let success = false;
+            let result = null;
+
+            while (attempt < MAX_RETRIES && !success) {
+                try {
+                    const response = await fetch(API_URL, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            // OpenRouter'a özgü header'lar kaldırıldı.
+                        },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    
+                    result = await response.json();
+                    success = true;
+
+                } catch (error) {
+                    attempt++;
+                    console.error(`API Hata (Tekrar ${attempt}/${MAX_RETRIES}):`, error);
+                    if (attempt < MAX_RETRIES) {
+                        // Exponential Backoff
+                        await new Promise(resolve => setTimeout(resolve, Math.pow(2, attempt) * 1000)); 
+                    }
+                }
+            }
+
+            // Sonuçları işle
+            document.getElementById('typing-indicator').style.display = 'none';
+
+            if (success && result.candidates && result.candidates.length > 0) {
+                const aiResponse = result.candidates[0].content?.parts?.[0]?.text;
+                
+                if (aiResponse) {
+                    addMessage(aiResponse, 'bot');
+                    // Başarılı cevabı geçmişe ekle (UI rolleriyle)
+                    chatHistory.push({ role: "assistant", content: aiResponse }); 
+                } else {
+                    addMessage("Üzgünüm, yapay zeka boş bir yanıt döndürdü. Lütfen başka bir soru deneyin.", 'bot');
+                    // Hata durumunda son kullanıcı mesajını geçmişten çıkar
+                    chatHistory.pop();
+                }
+
+            } else {
+                addMessage("Üzgünüm, yapay zeka ile bağlantı kurulamadı. Lütfen API ayarlarınızı kontrol edin veya daha sonra tekrar deneyin.", 'bot');
+                // Hata durumunda son kullanıcı mesajını geçmişten çıkar
+                chatHistory.pop();
+            }
+        }
+
+        function addMessage(text, sender) {
+            const chatMessages = document.getElementById('chat-messages');
+            const msgDiv = document.createElement('div');
+            msgDiv.classList.add('message', sender);
+            
+            // Markdown desteği
+            if (window.marked) {
+                // Basit Markdown'ı HTML'e çevir
+                msgDiv.innerHTML = marked.parse(text);
+                // HTML çıktıdaki <p> tag'lerini kaldır (daha kompakt görünüm için)
+                msgDiv.innerHTML = msgDiv.innerHTML.replace(/^<p>(.*)<\/p>\n?$/, '$1');
+            } else {
+                msgDiv.textContent = text;
+            }
+
+            chatMessages.appendChild(msgDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // --- SITE FUNCTIONS ---
+        // AOS Başlatma
+        AOS.init({
+            once: true,
+            offset: 100,
+            duration: 800,
+            easing: 'ease-out-cubic',
+        });
+
+        // Tab Değiştirme Fonksiyonu
+        function openTab(tabName) {
+            const contents = document.getElementsByClassName('tab-content');
+            for (let i = 0; i < contents.length; i++) {
+                contents[i].classList.remove('active');
+            }
+            
+            const btns = document.getElementsByClassName('tab-btn');
+            for (let i = 0; i < btns.length; i++) {
+                btns[i].classList.remove('active');
+            }
+            
+            document.getElementById(tabName).classList.add('active');
+            // Buton aktifliği için event target kontrolü
+            const clickedBtn = Array.from(btns).find(btn => btn.getAttribute('onclick').includes(tabName));
+            if(clickedBtn) clickedBtn.classList.add('active');
+        }
+
+        // Loader Efekti
+        window.addEventListener('load', () => {
+            const loader = document.getElementById('loader');
+            setTimeout(() => {
+                loader.style.opacity = '0';
+                setTimeout(() => {
+                    loader.style.display = 'none';
+                    AOS.refresh();
+                }, 500);
+            }, 1500);
+        });
+
+        // Scroll Progress Bar
+        window.onscroll = function() {
+            let winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            let height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            let scrolled = (winScroll / height) * 100;
+            document.getElementById("progress-bar").style.width = scrolled + "%";
+            
+            // Navbar değişimi
+            const navbar = document.getElementById('navbar');
+            if (winScroll > 50) {
+                // Not: bg-deep-jungle sınıfı burada tanımlı değil. Tailwind sınıflarını kullanmak daha güvenli.
+                // Bu yüzden sadece arka plan rengini ve boyutunu değiştiriyorum.
+                navbar.classList.add('py-2');
+                navbar.classList.remove('py-4');
+                navbar.querySelector('div').classList.remove('bg-white/10', 'border-white/20');
+                navbar.querySelector('div').classList.add('bg-black/50', 'border-transparent');
+            } else {
+                navbar.classList.remove('py-2');
+                navbar.classList.add('py-4');
+                navbar.querySelector('div').classList.add('bg-white/10', 'border-white/20');
+                navbar.querySelector('div').classList.remove('bg-black/50', 'border-transparent');
+            }
+        };
+    </script>
+</body>
+</html>
